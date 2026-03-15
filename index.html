@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 5: Pharma Intervention — BiRAGAS Video Presentation</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--navy:#0B1D3A;--dark:#0F2B5B;--med:#1A478A;--accent:#0096D6;--teal:#00B4A0;
+--green:#2ECC71;--gold:#F5A623;--red:#E74C3C;--orange:#F3941E;--purple:#8E44AD;
+--light:#F0F4F8;--white:#FFF;--gray:#7F8C8D;--text:#C0D0E0;--dim:#A0B4C8;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Segoe UI',system-ui,sans-serif}
+canvas#particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#presentation{position:relative;width:100%;height:100%;z-index:1}
+.scene{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;visibility:hidden;
+  display:flex;flex-direction:column;justify-content:center;padding:60px 80px;transition:opacity .8s}
+.scene.active{opacity:1;visibility:visible}
+.scene::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--teal))}
+.scene::after{content:'';position:absolute;bottom:0;left:0;right:0;height:40px;background:rgba(8,20,42,.9)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeLeft{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fadeRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes barGrow{from{width:0}to{width:var(--bar-w)}}
+
+.anim{opacity:0;animation-fill-mode:both;animation-duration:.7s}
+[data-a="fu"]{animation-name:fadeUp}
+[data-a="fl"]{animation-name:fadeLeft}
+[data-a="fr"]{animation-name:fadeRight}
+[data-a="si"]{animation-name:scaleIn}
+[data-a="sd"]{animation-name:slideDown}
+
+.title{font-size:clamp(28px,3.5vw,48px);font-weight:800;color:var(--white);line-height:1.15;margin-bottom:8px}
+.subtitle{font-size:clamp(14px,1.5vw,20px);color:var(--dim);line-height:1.4;margin-bottom:20px}
+.section-title{font-size:clamp(24px,3vw,38px);font-weight:700;color:var(--white);margin-bottom:6px}
+.section-sub{font-size:clamp(13px,1.3vw,17px);color:var(--dim);margin-bottom:24px}
+
+.card{background:rgba(15,43,91,.7);border-radius:12px;padding:20px 24px;backdrop-filter:blur(8px);
+  border:1px solid rgba(0,150,214,.15)}
+.card-title{font-size:16px;font-weight:700;color:var(--accent);margin-bottom:10px}
+.card-text{font-size:13px;color:var(--text);line-height:1.5}
+
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:1fr 1fr 1fr}
+.grid-4{grid-template-columns:1fr 1fr 1fr 1fr}
+.grid-5{grid-template-columns:repeat(5,1fr)}
+
+.badge{display:inline-block;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:1px}
+.accent-line{width:100px;height:3px;background:var(--accent);margin:8px 0 16px;border-radius:2px}
+
+.flow-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.flow-box{padding:12px 18px;border-radius:10px;text-align:center;font-size:13px;font-weight:600;color:var(--white);min-width:120px}
+.flow-arrow{color:var(--gray);font-size:22px}
+
+.ebar{display:flex;align-items:center;gap:12px;margin:6px 0}
+.ebar-label{min-width:200px;font-size:13px;font-weight:600;color:var(--white)}
+.ebar-track{flex:1;height:20px;background:rgba(26,42,58,.8);border-radius:10px;overflow:hidden}
+.ebar-fill{height:100%;border-radius:10px;animation:barGrow 1.2s ease-out both}
+.ebar-val{min-width:40px;font-size:14px;font-weight:700;text-align:right}
+
+.code{background:rgba(10,20,40,.8);border-radius:8px;padding:14px 18px;font-family:'Fira Code','Consolas',monospace;
+  font-size:12px;line-height:1.6;color:var(--text);overflow-x:auto;border:1px solid rgba(0,150,214,.1)}
+.code .kw{color:var(--teal)}.code .str{color:var(--gold)}.code .num{color:var(--green)}.code .cmt{color:var(--gray)}
+
+#controls{position:fixed;bottom:0;left:0;right:0;height:56px;background:rgba(8,14,26,.95);
+  display:flex;align-items:center;padding:0 20px;gap:12px;z-index:100;border-top:1px solid rgba(0,150,214,.2)}
+#controls button{background:none;border:none;color:var(--white);cursor:pointer;font-size:18px;padding:6px 10px;
+  border-radius:6px;transition:background .2s}
+#controls button:hover{background:rgba(0,150,214,.2)}
+#controls button.active{color:var(--accent)}
+#timeline{flex:1;height:4px;background:rgba(255,255,255,.15);border-radius:2px;cursor:pointer;position:relative}
+#timeline-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+#time-display{font-size:12px;color:var(--gray);min-width:80px;text-align:center;font-family:monospace}
+#speed-btn{font-size:13px!important;min-width:42px;text-align:center}
+#scene-counter{font-size:12px;color:var(--gray);min-width:60px;text-align:center}
+
+#subtitle-bar{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);max-width:80%;
+  background:rgba(0,0,0,.75);color:var(--white);padding:8px 24px;border-radius:8px;font-size:15px;
+  text-align:center;line-height:1.4;z-index:99;opacity:0;transition:opacity .3s;pointer-events:none}
+#subtitle-bar.visible{opacity:1}
+
+#voice-menu{position:fixed;bottom:60px;right:20px;background:rgba(15,27,50,.95);border:1px solid rgba(0,150,214,.3);
+  border-radius:10px;padding:12px;max-height:250px;overflow-y:auto;z-index:101;display:none;min-width:220px}
+#voice-menu.show{display:block}
+#voice-menu label{display:block;padding:4px 8px;font-size:12px;color:var(--text);cursor:pointer;border-radius:4px}
+#voice-menu label:hover{background:rgba(0,150,214,.15)}
+#voice-menu label input{margin-right:8px}
+
+@media(max-width:1200px){.scene{padding:40px 50px}.grid-5{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.scene{padding:30px}}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div id="presentation">
+
+<!-- SCENE 0: TITLE -->
+<div class="scene active" data-dur="22">
+  <div style="position:absolute;left:60px;top:100px;width:5px;height:55%;background:var(--accent);border-radius:3px" class="anim" data-a="fu" data-d="0.2"></div>
+  <div style="margin-left:30px">
+    <div class="badge anim" data-a="sd" data-d="0.3" style="background:var(--accent);color:#fff;margin-bottom:16px">PHASE 5 &nbsp;|&nbsp; PHARMA INTERVENTION</div>
+    <h1 class="title anim" data-a="fl" data-d="0.5" style="font-size:clamp(32px,4vw,54px)">Drug Target Ranking &<br>Therapeutic Intervention Strategy</h1>
+    <p class="subtitle anim" data-a="fl" data-d="0.8">7-Dimension Target Ranking, Druggability Scoring, Efficacy Prediction,<br>Safety Assessment & Combination Therapy Analysis</p>
+    <div class="grid-5 anim" data-a="fu" data-d="1.2" style="max-width:1200px;margin-top:24px">
+      <div class="card"><div class="card-title" style="font-size:12px">Module 1: TargetRanker</div><div class="card-text" style="font-size:10px">7-dimension composite ranking with 0.50 gate</div></div>
+      <div class="card"><div class="card-title" style="font-size:12px">Module 2: DruggabilityScorer</div><div class="card-text" style="font-size:10px">5-dimension druggability & protein family</div></div>
+      <div class="card"><div class="card-title" style="font-size:12px">Module 3: EfficacyPredictor</div><div class="card-text" style="font-size:10px">Causal effect, coverage, specificity</div></div>
+      <div class="card"><div class="card-title" style="font-size:12px">Module 4: SafetyAssessor</div><div class="card-text" style="font-size:10px">Essentiality, pleiotropy, toxicity alerts</div></div>
+      <div class="card"><div class="card-title" style="font-size:12px">Module 5: CombinationAnalyzer</div><div class="card-text" style="font-size:10px">Synergy, coverage, resistance blocking</div></div>
+    </div>
+    <p class="anim" data-a="fu" data-d="1.6" style="color:var(--gray);font-size:13px;margin-top:30px">Ayass Bioscience LLC &nbsp;|&nbsp; BiRAGAS Platform &nbsp;|&nbsp; Version 2.0</p>
+  </div>
+</div>
+
+<!-- SCENE 1: ARCHITECTURE -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Phase 5 Architecture Overview</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">Phase 5 translates causal biology into actionable drug targeting — ranking, scoring, predicting, and optimizing therapeutic interventions.</p>
+  <div class="flow-row anim" data-a="fu" data-d="0.6" style="margin-bottom:24px">
+    <div class="flow-box" style="background:var(--accent)">1. Target<br>Ranking<br><small style="opacity:.7">7 dimensions</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--med)">2. Druggability<br>Scoring<br><small style="opacity:.7">5 dimensions</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--teal)">3. Efficacy<br>Prediction<br><small style="opacity:.7">5 dimensions</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--gold)">4. Safety<br>Assessment<br><small style="opacity:.7">5 dimensions</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--green)">5. Combination<br>Analysis<br><small style="opacity:.7">5 dimensions</small></div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="1.0" style="gap:14px">
+    <div class="card"><div class="card-title">Multi-Dimensional Scoring</div><div class="card-text">Every module uses weighted composite scoring with calibrated dimension weights — no single metric dominates the decision.</div></div>
+    <div class="card"><div class="card-title">Min-Max Normalization</div><div class="card-text">TargetRanker normalizes all 7 dimensions to [0,1] before weighted aggregation — fair cross-dimension comparison.</div></div>
+    <div class="card"><div class="card-title">Safety-First Design</div><div class="card-text">SafetyAssessor generates automated alerts for core essential genes, broad pleiotropy, and critical pathway involvement.</div></div>
+    <div class="card"><div class="card-title">Combination Intelligence</div><div class="card-text">CombinationAnalyzer evaluates synergy, coverage, safety, redundancy, and resistance blocking for N-target combos.</div></div>
+  </div>
+</div>
+
+<!-- SCENE 2: TARGET RANKER DESIGN -->
+<div class="scene" data-dur="45">
+  <div class="section-title anim" data-a="fl" data-d="0.2">TargetRanker: 7-Dimension Scoring</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">Ranks drug targets using integrated causal + pharmacological criteria with min-max normalization and a 0.50 confidence gate.</p>
+  <div class="grid-2" style="gap:20px;align-items:start">
+    <div class="card anim" data-a="fl" data-d="0.5">
+      <div class="card-title" style="color:var(--gold)">TargetRankerConfig — 7 Weights</div>
+      <div class="code" style="font-size:12px">
+<span class="kw">w_causal_evidence</span>: <span class="num">0.25</span> <span class="cmt"># MR, GWAS, CRISPR</span>
+<span class="kw">w_network_centrality</span>: <span class="num">0.20</span> <span class="cmt"># importance, tier</span>
+<span class="kw">w_druggability</span>: <span class="num">0.15</span> <span class="cmt"># from DruggabilityScorer</span>
+<span class="kw">w_efficacy</span>: <span class="num">0.15</span> <span class="cmt"># from EfficacyPredictor</span>
+<span class="kw">w_safety</span>: <span class="num">0.10</span> <span class="cmt"># from SafetyAssessor</span>
+<span class="kw">w_resistance</span>: <span class="num">0.10</span> <span class="cmt"># 1 - resistance_score</span>
+<span class="kw">w_translatability</span>: <span class="num">0.05</span> <span class="cmt"># existing drugs</span>
+<span class="kw">confidence_gate</span>: <span class="num">0.50</span> <span class="cmt"># pass/fail threshold</span>
+<span class="kw">top_n</span>: <span class="num">20</span> <span class="cmt"># max ranked targets</span>
+      </div>
+    </div>
+    <div class="card anim" data-a="fr" data-d="0.6">
+      <div class="card-title" style="color:var(--teal)">Ranking Pipeline</div>
+      <div class="card-text" style="line-height:1.8">
+        <b style="color:var(--accent)">Step 1:</b> Compute raw scores for all 7 dimensions<br>
+        <b style="color:var(--accent)">Step 2:</b> Min-max normalize each to [0, 1]<br>
+        <b style="color:var(--accent)">Step 3:</b> Weighted composite = Σ(w_i × norm_i)<br>
+        <b style="color:var(--accent)">Step 4:</b> Apply confidence gate ≥ 0.50<br>
+        <b style="color:var(--accent)">Step 5:</b> Sort by composite descending<br>
+        <b style="color:var(--accent)">Step 6:</b> Assign rank 1, 2, 3…<br><br>
+        <b>Resistance inversion:</b> score = 1.0 − resistance_score<br>
+        Lower resistance = higher rank contribution
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 3: CAUSAL EVIDENCE & CENTRALITY -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Causal Evidence & Network Centrality</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2" style="gap:20px;align-items:start">
+    <div class="card anim" data-a="fl" data-d="0.4">
+      <div class="card-title">_score_causal_evidence() — Weight: 0.25</div>
+      <div class="card-text" style="line-height:1.7">
+        Additive scoring (capped at 1.0):<br><br>
+        <b style="color:var(--gold)">GWAS hit:</b> +0.30<br>
+        <b style="color:var(--gold)">Validated Driver tier:</b> +0.30<br>
+        <b style="color:var(--gold)">MR evidence on disease edge:</b> +0.25<br>
+        <b style="color:var(--gold)">Edge confidence score:</b> +min(0.15, conf × 0.15)<br>
+        <b style="color:var(--gold)">ACE ≤ −0.1:</b> +min(0.15, |ACE| × 0.3)<br><br>
+        Maximum: 1.15 → capped at 1.0<br>
+        Multiple evidence types converge for strong targets
+      </div>
+    </div>
+    <div class="card anim" data-a="fr" data-d="0.5">
+      <div class="card-title" style="color:var(--teal)">_score_network_centrality() — Weight: 0.20</div>
+      <div class="card-text" style="line-height:1.7">
+        Composite of Phase 2 metrics:<br><br>
+        <b>centrality = causal_importance × 0.4</b><br>
+        <b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; + apex_score × 0.3</b><br>
+        <b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; + tier_score × 0.3</b><br><br>
+        <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px">
+          <span style="color:var(--accent);font-weight:700">Tier 1 Master Reg.</span><span>1.0</span>
+          <span style="color:var(--teal);font-weight:700">Tier 2 Secondary</span><span>0.6</span>
+          <span style="color:var(--gold);font-weight:700">Tier 3 Downstream</span><span>0.3</span>
+          <span style="color:var(--gray);font-weight:700">Unknown</span><span>0.3</span>
+        </div><br>
+        Bridges Phase 2 network analysis into target ranking
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="fu" data-d="0.9" style="margin-top:16px">
+    <div class="card-title">Why Causal Evidence Gets the Highest Weight (0.25)</div>
+    <div class="card-text">Causal evidence is the foundation of therapeutic validity. A gene with GWAS + MR + CRISPR evidence has the most robust causal link to disease. Together with network centrality (0.20), these two dimensions represent 45% of the total ranking weight — ensuring that biological causality drives target selection.</div>
+  </div>
+</div>
+
+<!-- SCENE 4: TRANSLATABILITY & SCORE FLOW -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Translatability & Score Integration</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2" style="gap:20px;align-items:start">
+    <div class="card anim" data-a="fl" data-d="0.4">
+      <div class="card-title" style="color:var(--purple)">_score_translatability() — Weight: 0.05</div>
+      <div class="card-text" style="line-height:1.7">
+        Clinical readiness scoring:<br><br>
+        <b style="color:var(--green)">has_approved_drug:</b> +0.50<br>
+        <b style="color:var(--teal)">in_clinical_trial:</b> +0.30<br>
+        <b style="color:var(--gold)">has_chemical_probe:</b> +0.20<br><br>
+        Default (no ligands): 0.30<br>
+        Maximum: 1.0 (has all three)<br><br>
+        Low weight (0.05) — clinical readiness is a bonus, not a requirement for novel target discovery
+      </div>
+    </div>
+    <div class="card anim" data-a="fr" data-d="0.5">
+      <div class="card-title" style="color:var(--gold)">Min-Max Normalization</div>
+      <div class="card-text" style="line-height:1.7">
+        For each of 7 dimensions:<br><br>
+        <b style="font-size:15px">norm_i = (raw_i − min) / (max − min)</b><br><br>
+        If max = min: range defaults to 1.0<br>
+        (prevents division by zero)<br><br>
+        All dimensions mapped to [0, 1] before weighted composite aggregation. Ensures fair comparison even when raw score scales differ dramatically.
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="fu" data-d="0.9" style="margin-top:16px">
+    <div class="card-title">Score Integration: How 5 Modules Feed TargetRanker</div>
+    <div class="card-text" style="font-size:14px">
+      <b style="color:var(--med)">DruggabilityScorer</b> → druggability (0.15) &nbsp;|&nbsp;
+      <b style="color:var(--teal)">EfficacyPredictor</b> → efficacy (0.15) &nbsp;|&nbsp;
+      <b style="color:var(--gold)">SafetyAssessor</b> → safety (0.10) &nbsp;|&nbsp;
+      <b style="color:var(--red)">Phase 4 Resistance</b> → 1−resistance (0.10) &nbsp;|&nbsp;
+      <b style="color:var(--purple)">DAG Attributes</b> → causal(0.25) + centrality(0.20) + trans.(0.05)
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 5: DRUGGABILITY SCORER DESIGN -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">DruggabilityScorer: Design & Configuration</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">Assesses the druggability of causal driver genes across 5 pharmacological dimensions.</p>
+  <div class="grid-2 anim" data-a="fu" data-d="0.5" style="gap:20px;margin-bottom:16px">
+    <div class="card">
+      <div class="card-title" style="color:var(--gold)">DruggabilityConfig — 5 Weights</div>
+      <div class="code" style="font-size:12px">
+<span class="kw">w_target_class</span>: <span class="num">0.30</span> <span class="cmt"># protein family</span>
+<span class="kw">w_existing_ligands</span>: <span class="num">0.25</span> <span class="cmt"># approved drugs</span>
+<span class="kw">w_genetic_tractability</span>: <span class="num">0.20</span> <span class="cmt"># LoF tolerance</span>
+<span class="kw">w_expression</span>: <span class="num">0.15</span> <span class="cmt"># tissue access</span>
+<span class="kw">w_structure</span>: <span class="num">0.10</span> <span class="cmt"># crystal/pocket</span>
+<span class="kw">druggable_threshold</span>: <span class="num">0.50</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Druggability Classification</div>
+      <div class="card-text" style="font-size:14px;line-height:1.8">
+        <span style="color:var(--green);font-weight:700">Highly Druggable:</span> score ≥ 0.70<br>
+        <span style="color:var(--accent);font-weight:700">Druggable:</span> score ≥ 0.50<br>
+        <span style="color:var(--gold);font-weight:700">Challenging:</span> score ≥ 0.30<br>
+        <span style="color:var(--red);font-weight:700">Undruggable:</span> score < 0.30
+      </div>
+    </div>
+  </div>
+  <div class="grid-5 anim" data-a="fu" data-d="0.8" style="gap:12px">
+    <div class="card" style="border-top:3px solid var(--accent)"><div class="card-title" style="color:var(--accent);font-size:13px">Target Class (0.30)</div><div class="card-text" style="font-size:10px">Protein family lookup from 12 DRUGGABLE_FAMILIES</div></div>
+    <div class="card" style="border-top:3px solid var(--teal)"><div class="card-title" style="color:var(--teal);font-size:13px">Ligands (0.25)</div><div class="card-text" style="font-size:10px">Approved drug +0.5, clinical trial +0.25, probe +0.15</div></div>
+    <div class="card" style="border-top:3px solid var(--gold)"><div class="card-title" style="color:var(--gold);font-size:13px">Tractability (0.20)</div><div class="card-text" style="font-size:10px">Tumor-selective 0.9, Non-essential 0.7, Core 0.3</div></div>
+    <div class="card" style="border-top:3px solid var(--green)"><div class="card-title" style="color:var(--green);font-size:13px">Expression (0.15)</div><div class="card-text" style="font-size:10px">Disease tissue +0.3, Cell surface +0.2, base 0.5</div></div>
+    <div class="card" style="border-top:3px solid var(--purple)"><div class="card-title" style="color:var(--purple);font-size:13px">Structure (0.10)</div><div class="card-text" style="font-size:10px">Crystal structure +0.4, Binding pocket +0.3</div></div>
+  </div>
+</div>
+
+<!-- SCENE 6: DRUGGABLE FAMILIES -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">DRUGGABLE_FAMILIES Lookup Table</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">12 protein families with calibrated druggability scores reflecting historical drug development success rates.</p>
+  <div style="max-width:900px" class="anim" data-a="fu" data-d="0.6">
+    <div class="ebar"><div class="ebar-label">Kinase</div><div class="ebar-track"><div class="ebar-fill" style="background:var(--accent);--bar-w:90%;animation-delay:.5s"></div></div><div class="ebar-val" style="color:var(--accent)">0.90</div></div>
+    <div class="ebar"><div class="ebar-label">GPCR</div><div class="ebar-track"><div class="ebar-fill" style="background:var(--accent);--bar-w:90%;animation-delay:.6s"></div></div><div class="ebar-val" style="color:var(--accent)">0.90</div></div>
+    <div class="ebar"><div class="ebar-label">Nuclear Receptor</div><div class="ebar-track"><div class="ebar-fill" style="background:var(--teal);--bar-w:85%;animation-delay:.7s"></div></div><div class="ebar-val" style="color:var(--teal)">0.85</div></div>
+    <div class="ebar"><div class="ebar-label">Ion Channel</div><div class="ebar-track"><div class="ebar-fill" style="background:var(--teal);--bar-w:80%;animation-delay:.8s"></div></div><div class="ebar-val" style="color:var(--teal)">0.80</div></div>
+    <div class="ebar"><div class="ebar-label">Protease</div><div class="ebar-track"><div class="ebar-fill" style="background:var(--gold);--bar-w:75%;animation-delay:.9s"></div></div><div class="ebar-val" style="color:var(--gold)">0.75</div></div>
+    <div class="ebar"><div class="ebar-label">Phosphatase</div><div class="ebar-track"><div class="ebar-fill" style="background:var(--gold);--bar-w:70%;animation-delay:1s"></div></div><div class="ebar-val" style="color:var(--gold)">0.70</div></div>
+    <div class="ebar"><div class="ebar-label">Epigenetic</div><div class="ebar-track"><div class="ebar-fill" style="background:var(--gold);--bar-w:70%;animation-delay:1.1s"></div></div><div class="ebar-val" style="color:var(--gold)">0.70</div></div>
+    <div class="ebar"><div class="ebar-label">Transporter</div><div class="ebar-track"><div class="ebar-fill" style="background:var(--green);--bar-w:65%;animation-delay:1.2s"></div></div><div class="ebar-val" style="color:var(--green)">0.65</div></div>
+    <div class="ebar"><div class="ebar-label">Enzyme</div><div class="ebar-track"><div class="ebar-fill" style="background:var(--green);--bar-w:60%;animation-delay:1.3s"></div></div><div class="ebar-val" style="color:var(--green)">0.60</div></div>
+    <div class="ebar"><div class="ebar-label" style="color:var(--gray)">Unknown</div><div class="ebar-track"><div class="ebar-fill" style="background:var(--gray);--bar-w:40%;animation-delay:1.4s"></div></div><div class="ebar-val" style="color:var(--gray)">0.40</div></div>
+    <div class="ebar"><div class="ebar-label" style="color:var(--orange)">Transcription Factor</div><div class="ebar-track"><div class="ebar-fill" style="background:var(--orange);--bar-w:30%;animation-delay:1.5s"></div></div><div class="ebar-val" style="color:var(--orange)">0.30</div></div>
+    <div class="ebar"><div class="ebar-label" style="color:var(--red)">Scaffold</div><div class="ebar-track"><div class="ebar-fill" style="background:var(--red);--bar-w:20%;animation-delay:1.6s"></div></div><div class="ebar-val" style="color:var(--red)">0.20</div></div>
+  </div>
+</div>
+
+<!-- SCENE 7: EFFICACY PREDICTOR DESIGN -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">EfficacyPredictor: Design & Configuration</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">Predicts drug efficacy using causal DAG simulations — integrating counterfactual effects with pathway and patient-level metrics.</p>
+  <div class="grid-2 anim" data-a="fu" data-d="0.5" style="gap:20px;margin-bottom:16px">
+    <div class="card">
+      <div class="card-title" style="color:var(--gold)">EfficacyConfig — 5 Weights</div>
+      <div class="code" style="font-size:12px">
+<span class="kw">w_causal_effect</span>: <span class="num">0.30</span> <span class="cmt"># counterfactual magnitude</span>
+<span class="kw">w_pathway_coverage</span>: <span class="num">0.25</span> <span class="cmt"># disease pathway fraction</span>
+<span class="kw">w_specificity</span>: <span class="num">0.20</span> <span class="cmt"># on-target ratio</span>
+<span class="kw">w_dose_response</span>: <span class="num">0.15</span> <span class="cmt"># ACE gradient</span>
+<span class="kw">w_patient_coverage</span>: <span class="num">0.10</span> <span class="cmt"># patient frequency</span>
+<span class="kw">efficacy_threshold</span>: <span class="num">0.50</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Efficacy Classification</div>
+      <div class="card-text" style="font-size:14px;line-height:1.8">
+        <span style="color:var(--green);font-weight:700">High:</span> score ≥ 0.70 — strong therapeutic potential<br>
+        <span style="color:var(--gold);font-weight:700">Medium:</span> score ≥ 0.50<br>
+        <span style="color:var(--red);font-weight:700">Low:</span> score < 0.50<br><br>
+        Integrates Phase 4 counterfactual results.<br>
+        Falls back to ACE scoring if no simulation.
+      </div>
+    </div>
+  </div>
+  <div class="grid-5 anim" data-a="fu" data-d="0.8" style="gap:12px">
+    <div class="card" style="border-top:3px solid var(--accent)"><div class="card-title" style="color:var(--accent);font-size:13px">Causal Effect (0.30)</div><div class="card-text" style="font-size:10px">min(1.0, |relative_change| × 2.0) from Phase 4</div></div>
+    <div class="card" style="border-top:3px solid var(--teal)"><div class="card-title" style="color:var(--teal);font-size:13px">Coverage (0.25)</div><div class="card-text" style="font-size:10px">|gene ∩ disease programs| / |disease programs|</div></div>
+    <div class="card" style="border-top:3px solid var(--gold)"><div class="card-title" style="color:var(--gold);font-size:13px">Specificity (0.20)</div><div class="card-text" style="font-size:10px">|disease-relevant| / |all downstream| nodes</div></div>
+    <div class="card" style="border-top:3px solid var(--green)"><div class="card-title" style="color:var(--green);font-size:13px">Dose-Resp. (0.15)</div><div class="card-text" style="font-size:10px">ACE ≤ −0.2→0.9, ≤ −0.1→0.7, ≤ −0.05→0.5</div></div>
+    <div class="card" style="border-top:3px solid var(--purple)"><div class="card-title" style="color:var(--purple);font-size:13px">Patient Cov. (0.10)</div><div class="card-text" style="font-size:10px">min(1.0, patient_frequency) direct</div></div>
+  </div>
+</div>
+
+<!-- SCENE 8: EFFICACY DIMENSIONS DETAIL -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Efficacy Dimensions: Detailed Algorithms</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2" style="gap:20px;align-items:start">
+    <div class="card anim" data-a="fl" data-d="0.4">
+      <div class="card-title">_score_pathway_coverage()</div>
+      <div class="card-text" style="line-height:1.7">
+        <b>1.</b> Find disease-driving programs:<br>
+        &nbsp;&nbsp;predecessors of Disease_Activity (layer='program')<br>
+        <b>2.</b> Find gene's downstream programs:<br>
+        &nbsp;&nbsp;successors with layer='program'<br>
+        <b>3.</b> Coverage = |intersection| / |disease_programs|<br><br>
+        Higher = gene affects more disease pathways<br>
+        Default 0.5 if no disease programs found
+      </div>
+    </div>
+    <div class="card anim" data-a="fr" data-d="0.5">
+      <div class="card-title" style="color:var(--teal)">_score_specificity()</div>
+      <div class="card-text" style="line-height:1.7">
+        <b>1.</b> all_downstream = nx.descendants(gene)<br>
+        <b>2.</b> disease_ancestors = nx.ancestors(disease)<br>
+        <b>3.</b> disease_relevant = downstream ∩ ancestors<br>
+        <b>4.</b> Specificity = |relevant| / |all_downstream|<br><br>
+        High = most effects are disease-relevant<br>
+        Low = many off-pathway effects (side effects)
+      </div>
+    </div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.8" style="gap:20px;margin-top:16px">
+    <div class="card">
+      <div class="card-title" style="color:var(--gold)">_score_causal_effect() — Phase 4 Integration</div>
+      <div class="card-text" style="line-height:1.7">
+        <b>Primary:</b> min(1.0, |relative_change| × 2.0)<br>
+        50% relative change → score of 1.0<br><br>
+        <b>Fallback:</b> min(1.0, |perturbation_ace| × 2.0)<br>
+        Uses raw ACE when no simulation available
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--green)">_score_dose_response() — ACE Gradient</div>
+      <div class="card-text" style="line-height:1.7">
+        ACE ≤ −0.20: <b>0.9</b> (strong driver)<br>
+        ACE ≤ −0.10: <b>0.7</b> (moderate driver)<br>
+        ACE ≤ −0.05: <b>0.5</b> (weak driver)<br>
+        ACE < 0: <b>0.3</b> | ACE ≥ 0: <b>0.2</b>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 9: SAFETY ASSESSOR DESIGN -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">SafetyAssessor: Design & Configuration</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">Predicts safety profile of targeting a gene — higher score = safer target. Inverted scale enables direct composite integration.</p>
+  <div class="grid-2 anim" data-a="fu" data-d="0.5" style="gap:20px;margin-bottom:16px">
+    <div class="card">
+      <div class="card-title" style="color:var(--gold)">SafetyConfig — 5 Weights</div>
+      <div class="code" style="font-size:12px">
+<span class="kw">w_essentiality</span>: <span class="num">0.25</span> <span class="cmt"># core essential = risk</span>
+<span class="kw">w_pleiotropy</span>: <span class="num">0.20</span> <span class="cmt"># multi-pathway effects</span>
+<span class="kw">w_off_target</span>: <span class="num">0.20</span> <span class="cmt"># non-disease nodes</span>
+<span class="kw">w_systemic_toxicity</span>: <span class="num">0.20</span> <span class="cmt"># organ-critical</span>
+<span class="kw">w_therapeutic_window</span>: <span class="num">0.15</span> <span class="cmt"># dose sensitivity</span>
+<span class="kw">safe_threshold</span>: <span class="num">0.60</span>
+<span class="kw">max_acceptable_pleiotropy</span>: <span class="num">5</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--red)">Safety Classification</div>
+      <div class="card-text" style="font-size:14px;line-height:1.8">
+        <span style="color:var(--green);font-weight:700">Safe:</span> score ≥ 0.75<br>
+        <span style="color:var(--accent);font-weight:700">Acceptable:</span> score ≥ 0.60<br>
+        <span style="color:var(--orange);font-weight:700">Caution:</span> score ≥ 0.40<br>
+        <span style="color:var(--red);font-weight:700">High_Risk:</span> score < 0.40<br><br>
+        <b>INVERTED:</b> higher = safer
+      </div>
+    </div>
+  </div>
+  <div class="grid-5 anim" data-a="fu" data-d="0.8" style="gap:12px">
+    <div class="card" style="border-top:3px solid var(--accent)"><div class="card-title" style="color:var(--accent);font-size:12px">Essentiality (0.25)</div><div class="card-text" style="font-size:10px">Non-Essential: 1.0, Tumor-Sel: 0.8, Core: 0.1</div></div>
+    <div class="card" style="border-top:3px solid var(--teal)"><div class="card-title" style="color:var(--teal);font-size:12px">Pleiotropy (0.20)</div><div class="card-text" style="font-size:10px">reach ≤1: 1.0, ≤3: 0.7, ≤5: 0.4, >5: 0.1</div></div>
+    <div class="card" style="border-top:3px solid var(--gold)"><div class="card-title" style="color:var(--gold);font-size:12px">Off-Target (0.20)</div><div class="card-text" style="font-size:10px">1.0 − off_target_ratio from DAG topology</div></div>
+    <div class="card" style="border-top:3px solid var(--red)"><div class="card-title" style="color:var(--red);font-size:12px">Sys. Toxicity (0.20)</div><div class="card-text" style="font-size:10px">Critical pathways ≥3: 0.2, ≥1: 0.5, none: 0.9</div></div>
+    <div class="card" style="border-top:3px solid var(--green)"><div class="card-title" style="color:var(--green);font-size:12px">Therap. Window (0.15)</div><div class="card-text" style="font-size:10px">ACE ≤ −0.3: 0.9, ≤ −0.1: 0.7, <0: 0.5</div></div>
+  </div>
+</div>
+
+<!-- SCENE 10: SAFETY ALERTS & CRITICAL PATHWAYS -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Safety Alert System & Critical Pathways</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2" style="gap:20px;align-items:start">
+    <div class="card anim" data-a="fl" data-d="0.4">
+      <div class="card-title" style="color:var(--red)">_generate_safety_alerts()</div>
+      <div class="card-text" style="line-height:1.7">
+        Automated alerts when dimension scores < 0.3:<br><br>
+        <b style="color:var(--red)">Essentiality < 0.3:</b><br>
+        "{gene} is a core essential gene — high lethality risk"<br><br>
+        <b style="color:var(--orange)">Pleiotropy < 0.3:</b><br>
+        "{gene} has broad pleiotropic effects across N classes"<br><br>
+        <b style="color:var(--gold)">Off-target < 0.3:</b><br>
+        "{gene} has extensive off-target downstream effects"<br><br>
+        <b style="color:var(--purple)">Toxicity < 0.3:</b><br>
+        "{gene} modulates critical systemic pathways"
+      </div>
+    </div>
+    <div class="card anim" data-a="fr" data-d="0.5">
+      <div class="card-title" style="color:var(--orange)">CRITICAL_PATHWAYS — 8 Classes</div>
+      <div class="card-text" style="line-height:1.7">
+        Pathways triggering systemic toxicity scoring:<br><br>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <span><b style="color:var(--accent)">Cell Cycle</b> — proliferation</span>
+          <span><b style="color:var(--teal)">DNA Repair</b> — genomic stability</span>
+          <span><b style="color:var(--gold)">Apoptosis</b> — cell death</span>
+          <span><b style="color:var(--green)">Metabolism</b> — homeostasis</span>
+          <span><b style="color:var(--red)">Cardiac</b> — heart function</span>
+          <span><b style="color:var(--orange)">Hepatic</b> — liver function</span>
+          <span><b style="color:var(--purple)">Renal</b> — kidney function</span>
+          <span><b style="color:var(--med)">Hematopoietic</b> — blood cells</span>
+        </div><br>
+        Gene touching ≥3 critical: toxicity = 0.2<br>
+        Gene touching ≥1: 0.5 | None: 0.9
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="fu" data-d="0.9" style="margin-top:16px">
+    <div class="card-title">Safety Scoring Philosophy: Higher = Safer</div>
+    <div class="card-text">BiRAGAS inverts the safety scale: 1.0 = maximum safety, 0.0 = maximum risk. This allows direct integration into TargetRanker's weighted composite. The safe_threshold of 0.60 means at least 3 of 5 dimensions must score well. max_acceptable_pleiotropy = 5 classes — genes affecting more score just 0.1 on pleiotropy.</div>
+  </div>
+</div>
+
+<!-- SCENE 11: COMBINATION ANALYZER DESIGN -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">CombinationAnalyzer: Design & Configuration</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">Analyzes drug combination strategies — synergy, coverage, safety, redundancy avoidance, and resistance blocking.</p>
+  <div class="grid-2 anim" data-a="fu" data-d="0.5" style="gap:20px;margin-bottom:16px">
+    <div class="card">
+      <div class="card-title" style="color:var(--gold)">CombinationConfig</div>
+      <div class="code" style="font-size:12px">
+<span class="kw">max_combination_size</span>: <span class="num">3</span> <span class="cmt"># up to triples</span>
+<span class="kw">min_synergy_score</span>: <span class="num">0.40</span> <span class="cmt"># synergy gate</span>
+<span class="kw">max_off_target_burden</span>: <span class="num">0.60</span> <span class="cmt"># safety ceiling</span>
+<span class="kw">pathway_overlap_penalty</span>: <span class="num">0.30</span> <span class="cmt"># redundancy</span>
+<span class="kw">top_n_combinations</span>: <span class="num">10</span> <span class="cmt"># return top 10</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Combination Score Formula</div>
+      <div class="card-text" style="font-size:14px;line-height:1.7">
+        combined = <b style="color:var(--accent)">synergy × 0.30</b><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; + <b style="color:var(--teal)">coverage × 0.25</b><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; + <b style="color:var(--gold)">safety × 0.20</b><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; + <b style="color:var(--green)">(1−redundancy) × 0.10</b><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; + <b style="color:var(--purple)">resistance_blocking × 0.15</b>
+      </div>
+    </div>
+  </div>
+  <div class="grid-5 anim" data-a="fu" data-d="0.8" style="gap:12px">
+    <div class="card" style="border-top:3px solid var(--accent)"><div class="card-title" style="color:var(--accent);font-size:12px">Synergy (0.30)</div><div class="card-text" style="font-size:10px">Complementary pathway classes unique_ratio + 0.2</div></div>
+    <div class="card" style="border-top:3px solid var(--teal)"><div class="card-title" style="color:var(--teal);font-size:12px">Coverage (0.25)</div><div class="card-text" style="font-size:10px">Union of disease pathways covered by combination</div></div>
+    <div class="card" style="border-top:3px solid var(--gold)"><div class="card-title" style="color:var(--gold);font-size:12px">Safety (0.20)</div><div class="card-text" style="font-size:10px">min(individual scores) weakest link principle</div></div>
+    <div class="card" style="border-top:3px solid var(--red)"><div class="card-title" style="color:var(--red);font-size:12px">1−Redund. (0.10)</div><div class="card-text" style="font-size:10px">Penalize Jaccard overlap of downstream effects</div></div>
+    <div class="card" style="border-top:3px solid var(--green)"><div class="card-title" style="color:var(--green);font-size:12px">Resist. Block (0.15)</div><div class="card-text" style="font-size:10px">Programs blocking compensation to disease</div></div>
+  </div>
+</div>
+
+<!-- SCENE 12: SYNERGY & COVERAGE -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Synergy & Coverage Computation</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2" style="gap:20px;align-items:start">
+    <div class="card anim" data-a="fl" data-d="0.4">
+      <div class="card-title">_compute_synergy() — Complementary Pathways</div>
+      <div class="card-text" style="line-height:1.7">
+        Synergy = targets affect DIFFERENT classes:<br><br>
+        <b>1.</b> For each target, collect main_class of programs<br>
+        <b>2.</b> union = all classes across targets<br>
+        <b>3.</b> intersection = classes shared by ALL<br>
+        <b>4.</b> unique_ratio = (|union| − |intersection|) / |union|<br>
+        <b>5.</b> synergy = min(1.0, unique_ratio + 0.2)<br><br>
+        +0.2 bonus rewards ANY non-overlapping classes<br>
+        Higher ratio = more complementary = more synergistic
+      </div>
+    </div>
+    <div class="card anim" data-a="fr" data-d="0.5">
+      <div class="card-title" style="color:var(--teal)">_compute_coverage() — Disease Pathways</div>
+      <div class="card-text" style="line-height:1.7">
+        Fraction of disease pathways covered:<br><br>
+        <b>1.</b> Get disease_programs from Disease predecessors<br>
+        <b>2.</b> For EACH target gene:<br>
+        &nbsp;&nbsp;covered |= (gene_programs ∩ disease_programs)<br>
+        <b>3.</b> coverage = |covered| / |disease_programs|<br><br>
+        Union across targets: two genes each covering 30% may together cover 60% if hitting different pathways.<br><br>
+        Synergy + coverage = 55% of combination score
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="fu" data-d="0.9" style="margin-top:16px">
+    <div class="card-title">Combined Safety: Weakest Link Principle</div>
+    <div class="card-text">combined_safety = min(individual_safety_scores). A combination is only as safe as its most dangerous component. If Gene A has safety 0.8 and Gene B has safety 0.3, the combination safety is 0.3. This conservative approach prevents high-risk targets from being masked by safe partners.</div>
+  </div>
+</div>
+
+<!-- SCENE 13: REDUNDANCY & RESISTANCE BLOCKING -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Redundancy & Resistance Blocking</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2" style="gap:20px;align-items:start">
+    <div class="card anim" data-a="fl" data-d="0.4">
+      <div class="card-title" style="color:var(--red)">_compute_redundancy() — Overlap Penalty</div>
+      <div class="card-text" style="line-height:1.7">
+        Penalizes overlapping downstream effects:<br><br>
+        <b>1.</b> For each target: nx.descendants(gene)<br>
+        <b>2.</b> Pairwise Jaccard overlap:<br>
+        &nbsp;&nbsp;|desc_A ∩ desc_B| / |desc_A ∪ desc_B|<br>
+        <b>3.</b> Redundancy = mean(pairwise_overlaps)<br><br>
+        Used as (1 − redundancy) in formula:<br>
+        Low redundancy (0.1) → 0.90 × 0.10 = 0.09<br>
+        High redundancy (0.8) → 0.20 × 0.10 = 0.02<br><br>
+        <span style="color:var(--dim)">Targeting genes with overlapping effects is wasteful</span>
+      </div>
+    </div>
+    <div class="card anim" data-a="fr" data-d="0.5">
+      <div class="card-title" style="color:var(--green)">_compute_resistance_blocking()</div>
+      <div class="card-text" style="line-height:1.7">
+        How well the combo blocks resistance paths:<br><br>
+        <b>1.</b> all_programs = union of gene successors (program)<br>
+        <b>2.</b> disease_programs = Disease predecessors (program)<br>
+        <b>3.</b> blocked = all_programs ∩ disease_programs<br>
+        <b>4.</b> resistance_blocking = |blocked| / |disease_programs|<br><br>
+        Higher blocking = fewer bypass routes for resistance<br><br>
+        Directly addresses Phase 4 compensation findings.<br>
+        Links perturbation analysis to therapeutic strategy.
+      </div>
+    </div>
+  </div>
+  <div class="card anim" data-a="fu" data-d="0.9" style="margin-top:16px">
+    <div class="card-title">Combination Evaluation Pipeline</div>
+    <div class="card-text">analyze_combinations() exhaustively evaluates all C(n,2) pairs and C(n,3) triples. Only combos passing synergy gate (≥ 0.40) are retained. Sorted by combined_score, top 10 returned. find_optimal_pair() filters for the best 2-target combination. Output includes coverage_distribution summary (mean, max, min).</div>
+  </div>
+</div>
+
+<!-- SCENE 14: ALL THRESHOLDS -->
+<div class="scene" data-dur="40">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Classification Thresholds Across All Modules</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2" style="gap:20px;align-items:start">
+    <div class="card anim" data-a="fl" data-d="0.4">
+      <div class="card-title">Module Classification Boundaries</div>
+      <div class="card-text" style="line-height:1.7">
+        <b style="color:var(--accent)">TargetRanker:</b> confidence_gate = 0.50<br><br>
+        <b style="color:var(--med)">DruggabilityScorer:</b><br>
+        &nbsp;&nbsp;Highly_Druggable ≥ 0.70 | Druggable ≥ 0.50<br>
+        &nbsp;&nbsp;Challenging ≥ 0.30 | Undruggable < 0.30<br><br>
+        <b style="color:var(--teal)">EfficacyPredictor:</b><br>
+        &nbsp;&nbsp;High ≥ 0.70 | Medium ≥ 0.50 | Low < 0.50<br><br>
+        <b style="color:var(--gold)">SafetyAssessor:</b><br>
+        &nbsp;&nbsp;Safe ≥ 0.75 | Acceptable ≥ 0.60<br>
+        &nbsp;&nbsp;Caution ≥ 0.40 | High_Risk < 0.40
+      </div>
+    </div>
+    <div class="card anim" data-a="fr" data-d="0.5">
+      <div class="card-title" style="color:var(--green)">CombinationAnalyzer Thresholds</div>
+      <div class="card-text" style="line-height:1.7">
+        <b>min_synergy_score:</b> 0.40<br>
+        Combinations below this are discarded<br><br>
+        <b>max_off_target_burden:</b> 0.60<br>
+        Safety ceiling for assessment<br><br>
+        <b>pathway_overlap_penalty:</b> 0.30<br>
+        Penalizes redundant targeting<br><br>
+        <b>max_combination_size:</b> 3<br>
+        Pairs and triples only<br><br>
+        <b>top_n_combinations:</b> 10<br>
+        Return only top ranked combinations
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 15: MODULE INTERCONNECTIONS -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Module Interconnections & Score Flow</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <p class="section-sub anim" data-a="fu" data-d="0.4">All 5 modules are interdependent — DruggabilityScorer, EfficacyPredictor, SafetyAssessor, and Phase 4 Resistance all feed into TargetRanker.</p>
+  <div class="grid-2" style="gap:20px;align-items:start">
+    <div class="anim" data-a="fl" data-d="0.5" style="display:flex;flex-direction:column;gap:10px">
+      <div class="card" style="border-left:3px solid var(--med);padding:12px 18px"><div class="card-text"><b style="color:var(--med)">DruggabilityScorer</b> → druggability_score (weight 0.15)</div></div>
+      <div class="card" style="border-left:3px solid var(--teal);padding:12px 18px"><div class="card-text"><b style="color:var(--teal)">EfficacyPredictor</b> → efficacy_score (weight 0.15)</div></div>
+      <div class="card" style="border-left:3px solid var(--gold);padding:12px 18px"><div class="card-text"><b style="color:var(--gold)">SafetyAssessor</b> → safety_score (weight 0.10)</div></div>
+      <div class="card" style="border-left:3px solid var(--red);padding:12px 18px"><div class="card-text"><b style="color:var(--red)">Phase 4 Resistance</b> → 1 − resistance_score (weight 0.10)</div></div>
+      <div class="card" style="border-left:3px solid var(--purple);padding:12px 18px"><div class="card-text"><b style="color:var(--purple)">DAG Attributes</b> → causal (0.25) + centrality (0.20) + translatability (0.05)</div></div>
+    </div>
+    <div class="card anim" data-a="fr" data-d="0.6">
+      <div class="card-title" style="font-size:18px">TargetRanker Hub</div>
+      <div class="card-text" style="line-height:1.8;font-size:14px">
+        <b>1.</b> Collects scores from 4 modules + DAG attributes<br>
+        <b>2.</b> Min-max normalizes all 7 dimensions<br>
+        <b>3.</b> Computes weighted composite<br>
+        <b>4.</b> Applies 0.50 confidence gate<br>
+        <b>5.</b> Ranks all targets 1…N<br><br>
+        <b style="color:var(--green)">CombinationAnalyzer</b> then consumes:<br>
+        • Ranked target list<br>
+        • Safety scores<br>
+        • Efficacy scores<br>
+        → Evaluates all pairs + triples<br>
+        → Returns top 10 combinations
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 16: COMPLETE DATA FLOW -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Complete Data Flow & Integration</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="flow-row anim" data-a="fu" data-d="0.5" style="margin-bottom:20px">
+    <div class="flow-box" style="background:var(--purple)">Phase 4<br>Output<br><small style="opacity:.7">Counterfactual</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--accent)">Target<br>Ranker<br><small style="opacity:.7">7 dimensions</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--med)">Druggability<br>Scorer<br><small style="opacity:.7">5 dimensions</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--teal)">Efficacy<br>Predictor<br><small style="opacity:.7">5 dimensions</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--gold)">Safety<br>Assessor<br><small style="opacity:.7">5+alerts</small></div><span class="flow-arrow">&#9654;</span>
+    <div class="flow-box" style="background:var(--green)">Combination<br>Analyzer<br><small style="opacity:.7">Top 10</small></div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.8" style="gap:16px">
+    <div class="card">
+      <div class="card-title">Upstream Dependencies (Phases 1–4)</div>
+      <div class="card-text" style="line-height:1.7">
+        <b style="color:var(--accent)">Phase 1:</b> DAG with node attributes (layer, ACE, essentiality, GWAS, protein family)<br>
+        <b style="color:var(--teal)">Phase 2:</b> causal_importance, network_tier, apex_score<br>
+        <b style="color:var(--gold)">Phase 3:</b> causal_tier, MR validation, confidence scores<br>
+        <b style="color:var(--purple)">Phase 4:</b> counterfactual results, resistance scores, compensation analysis
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--teal)">Downstream Handoff (Phase 6+)</div>
+      <div class="card-text" style="line-height:1.7">
+        <b>Ranked target list</b> with composite scores<br>
+        <b>Druggability classifications</b> per gene<br>
+        <b>Efficacy predictions</b> with dimension detail<br>
+        <b>Safety profiles</b> with automated alerts<br>
+        <b>Top 10 combinations</b> with synergy scores<br><br>
+        All feed into Phase 6 clinical reporting
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 17: DRUGGABILITY DETAIL -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Druggability Scoring: Detailed Breakdown</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2" style="gap:20px;align-items:start">
+    <div class="card anim" data-a="fl" data-d="0.4">
+      <div class="card-title">_score_existing_ligands()</div>
+      <div class="card-text" style="line-height:1.7">
+        Additive scoring (capped at 1.0):<br><br>
+        <b style="color:var(--green)">has_approved_drug:</b> +0.50<br>
+        FDA/EMA approved molecule exists<br><br>
+        <b style="color:var(--teal)">in_clinical_trial:</b> +0.25<br>
+        Active clinical trial registered<br><br>
+        <b style="color:var(--gold)">has_chemical_probe:</b> +0.15<br>
+        Selective tool compound available<br><br>
+        <b style="color:var(--accent)">n_known_ligands:</b> +min(0.10, n × 0.02)<br>
+        Each ligand adds 0.02, up to 0.10
+      </div>
+    </div>
+    <div class="card anim" data-a="fr" data-d="0.5">
+      <div class="card-title" style="color:var(--gold)">_score_genetic_tractability()</div>
+      <div class="card-text" style="line-height:1.7">
+        Essentiality tag mapping:<br><br>
+        <b style="color:var(--green)">Tumor-Selective Dependency:</b> 0.90<br>
+        Cancer cells need it, normal cells don't<br><br>
+        <b style="color:var(--accent)">Non-Essential:</b> 0.70<br>
+        Safe to inhibit without lethality<br><br>
+        <b style="color:var(--red)">Core Essential:</b> 0.30<br>
+        Dangerous — required for cell survival<br><br>
+        <b style="color:var(--gray)">Unknown:</b> 0.50 (default)
+      </div>
+    </div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.8" style="gap:20px;margin-top:16px">
+    <div class="card">
+      <div class="card-title" style="color:var(--green)">_score_expression()</div>
+      <div class="card-text">Base: 0.50 | disease_tissue_expressed: +0.30 | cell_surface: +0.20 | Max: 1.0. Genes expressed in disease tissue AND on the cell surface are ideal antibody targets.</div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--purple)">_score_structure()</div>
+      <div class="card-text">Base: 0.30 | has_crystal_structure: +0.40 | has_binding_pocket: +0.30 | Max: 1.0. Structural information enables rational drug design and virtual screening.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 18: SAFETY DETAIL -->
+<div class="scene" data-dur="42">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Safety Assessment: Detailed Algorithms</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-2" style="gap:20px;align-items:start">
+    <div class="card anim" data-a="fl" data-d="0.4">
+      <div class="card-title" style="color:var(--teal)">_score_pleiotropy()</div>
+      <div class="card-text" style="line-height:1.7">
+        Fewer pathway effects = safer:<br><br>
+        <b>pleiotropic_reach ≤ 1:</b> score = 1.0<br>
+        Gene affects only one pathway class<br><br>
+        <b>reach ≤ 3:</b> score = 0.7<br>
+        Manageable off-pathway effects<br><br>
+        <b>reach ≤ 5 (max_acceptable):</b> score = 0.4<br>
+        Moderate concern<br><br>
+        <b>reach > 5:</b> score = 0.1<br>
+        Broad pleiotropic effects — high risk
+      </div>
+    </div>
+    <div class="card anim" data-a="fr" data-d="0.5">
+      <div class="card-title" style="color:var(--gold)">_score_off_target()</div>
+      <div class="card-text" style="line-height:1.7">
+        On-disease vs off-disease downstream ratio:<br><br>
+        <b>1.</b> all_downstream = nx.descendants(gene)<br>
+        <b>2.</b> disease_ancestors = nx.ancestors(disease)<br>
+        <b>3.</b> disease_relevant = downstream ∩ ancestors<br>
+        <b>4.</b> off_target = downstream − disease_relevant<br>
+        <b>5.</b> off_target_ratio = |off_target| / |downstream|<br>
+        <b>6.</b> score = max(0.0, 1.0 − off_target_ratio)<br><br>
+        A gene with 80% off-target effects scores only 0.2<br>
+        A gene with 10% off-target effects scores 0.9
+      </div>
+    </div>
+  </div>
+  <div class="grid-2 anim" data-a="fu" data-d="0.8" style="gap:20px;margin-top:16px">
+    <div class="card">
+      <div class="card-title" style="color:var(--red)">_score_systemic_toxicity()</div>
+      <div class="card-text">Checks node attribute first: systemic_toxicity_risk = 'High' → 0.1, 'Medium' → 0.5. Then counts critical pathway involvement: ≥3 → 0.2, ≥1 → 0.5, none → 0.9. 8 critical pathways: Cell Cycle, DNA Repair, Apoptosis, Metabolism, Cardiac, Hepatic, Renal, Hematopoietic.</div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--green)">_score_therapeutic_window()</div>
+      <div class="card-text">Wider window = safer dosing. ACE ≤ −0.3: 0.9 (strong driver, wide window), ACE ≤ −0.1: 0.7, ACE < 0: 0.5, ACE ≥ 0: 0.3. More negative ACE indicates the gene is clearly causally important — permitting wider dose ranges before off-target effects emerge.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 19: SUMMARY -->
+<div class="scene" data-dur="30">
+  <div class="section-title anim" data-a="fl" data-d="0.2">Summary & Key Innovations</div>
+  <div class="accent-line anim" data-a="fl" data-d="0.3"></div>
+  <div class="grid-4 anim" data-a="fu" data-d="0.5" style="gap:16px;margin-bottom:20px">
+    <div class="card" style="border-top:3px solid var(--accent)">
+      <div class="card-title" style="font-size:14px">7-Dimension Ranking</div>
+      <div class="card-text" style="font-size:11px">Integrates causal evidence, network centrality, druggability, efficacy, safety, resistance, and translatability with min-max normalization.</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--med)">
+      <div class="card-title" style="font-size:14px">Druggability Assessment</div>
+      <div class="card-text" style="font-size:11px">12 protein families with calibrated scores, existing ligands, genetic tractability, expression, and structural characterization.</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--gold)">
+      <div class="card-title" style="font-size:14px">Efficacy & Safety</div>
+      <div class="card-text" style="font-size:11px">Causal effect + pathway coverage + specificity + dose-response. Safety with automated alerts and 8 critical pathway checks.</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--green)">
+      <div class="card-title" style="font-size:14px">Combination Intelligence</div>
+      <div class="card-text" style="font-size:11px">Synergy, coverage, safety, redundancy avoidance, and resistance blocking for optimized drug combinations.</div>
+    </div>
+  </div>
+  <div class="card anim" data-a="fu" data-d="0.9">
+    <div class="card-title" style="font-size:16px">Phase 5 in the BiRAGAS Pipeline</div>
+    <div class="card-text" style="font-size:14px;line-height:1.6">Phase 5 is where causal biology meets pharmacology. By integrating 7 ranking dimensions across 5 specialized modules, BiRAGAS produces actionable drug target recommendations — ranked, scored for druggability and efficacy, profiled for safety with automated alerts, and optimized for combination therapy. This is the decision layer that translates computational causal inference into therapeutic strategy: <b style="color:var(--accent)">which targets to pursue, which to avoid, and how to combine them.</b></div>
+  </div>
+  <p class="anim" data-a="fu" data-d="1.2" style="color:var(--gray);font-size:13px;margin-top:20px">Ayass Bioscience LLC &nbsp;|&nbsp; BiRAGAS Platform &nbsp;|&nbsp; Phase 5: Pharma Intervention</p>
+</div>
+
+</div><!-- /presentation -->
+
+<div id="subtitle-bar"></div>
+<div id="voice-menu"></div>
+
+<div id="controls">
+  <button id="prev-btn" title="Previous (←)">&#9664;&#9664;</button>
+  <button id="play-btn" title="Play/Pause (Space)">&#9654;</button>
+  <button id="next-btn" title="Next (→)">&#9654;&#9654;</button>
+  <div id="timeline"><div id="timeline-fill" style="width:0%"></div></div>
+  <span id="time-display">0:00 / 0:00</span>
+  <span id="scene-counter">1 / 20</span>
+  <button id="speed-btn" title="Speed">1x</button>
+  <button id="voice-btn" title="Voice (V)" class="active">&#128362;</button>
+  <button id="sub-btn" title="Subtitles (C)" class="active">CC</button>
+  <button id="fs-btn" title="Fullscreen (F)">&#x26F6;</button>
+</div>
+
+<script>
+const narration = [
+  // Scene 0: Title
+  [
+    "Welcome to Phase 5 of the BiRAGAS Causality Framework: Pharma Intervention.",
+    "This phase is where causal biology meets pharmacology, translating computational causal inference into therapeutic strategy.",
+    "Phase 5 consists of five specialized modules.",
+    "Module 1, the Target Ranker, integrates 7 dimensions of causal and pharmacological evidence to rank drug targets with min-max normalization and a 0.50 confidence gate.",
+    "Module 2, the Druggability Scorer, assesses each gene across 5 druggability dimensions using a lookup table of 12 protein families.",
+    "Module 3, the Efficacy Predictor, predicts therapeutic efficacy using Phase 4 counterfactual simulations and pathway coverage analysis.",
+    "Module 4, the Safety Assessor, profiles safety across 5 dimensions with automated alert generation for high-risk targets.",
+    "And Module 5, the Combination Analyzer, evaluates drug combination strategies for synergy, coverage, and resistance blocking.",
+    "Together, these modules answer three critical questions: which targets to pursue, which to avoid, and how to combine them."
+  ],
+  // Scene 1: Architecture
+  [
+    "Let's begin with the Phase 5 architecture overview.",
+    "The pipeline operates through five interconnected modules.",
+    "Stage 1 is target ranking, using 7 weighted dimensions to produce a unified ranking.",
+    "Stage 2 is druggability scoring, assessing the pharmaceutical tractability of each target.",
+    "Stage 3 is efficacy prediction, estimating therapeutic potential from causal simulations.",
+    "Stage 4 is safety assessment, profiling risk and generating automated alerts.",
+    "Stage 5 is combination analysis, optimizing multi-target strategies.",
+    "Four key design principles govern Phase 5.",
+    "Every module uses weighted composite scoring with calibrated dimension weights, ensuring no single metric dominates.",
+    "Min-max normalization maps all dimensions to a common zero-to-one scale before aggregation.",
+    "Safety-first design generates explicit alerts when dimension scores fall below danger thresholds.",
+    "And combination intelligence evaluates synergy, coverage, safety, redundancy, and resistance blocking simultaneously."
+  ],
+  // Scene 2: TargetRanker Design
+  [
+    "The Target Ranker is the central hub of Phase 5, integrating scores from all other modules.",
+    "It uses 7 weighted dimensions to produce a unified composite ranking.",
+    "Causal evidence strength carries the highest weight at 0.25, incorporating GWAS hits, MR validation, and CRISPR perturbation.",
+    "Network centrality is weighted at 0.20, combining causal importance, apex score, and network tier from Phase 2.",
+    "Druggability and efficacy each carry a weight of 0.15, fed from the DruggabilityScorer and EfficacyPredictor respectively.",
+    "Safety and resistance each carry 0.10. Notably, resistance is inverted: a score of 1 minus resistance score ensures lower resistance contributes positively.",
+    "Translatability carries the lowest weight at 0.05, as clinical readiness is a bonus for novel target discovery.",
+    "The ranking pipeline first computes raw scores, then min-max normalizes each dimension to zero to one.",
+    "Weighted composites are computed, and only targets passing the 0.50 confidence gate are retained.",
+    "The output includes the top 20 ranked targets with full dimension breakdown, gate status, and tier annotations."
+  ],
+  // Scene 3: Causal Evidence & Centrality
+  [
+    "The causal evidence scoring function is the single most important dimension at weight 0.25.",
+    "It uses additive scoring capped at 1.0.",
+    "A GWAS hit contributes 0.30. Validated Driver causal tier adds another 0.30.",
+    "Mendelian Randomization evidence on the disease edge adds 0.25.",
+    "Edge confidence contributes up to 0.15, and strong perturbation ACE below minus 0.1 adds up to 0.15.",
+    "The maximum possible raw score is 1.15, capped at 1.0 — meaning multiple evidence types converge for the strongest targets.",
+    "Network centrality scoring at weight 0.20 combines three Phase 2 metrics.",
+    "Causal importance contributes 40%, apex score contributes 30%, and network tier contributes 30%.",
+    "Tier 1 Master Regulators score 1.0, Tier 2 Secondary Drivers score 0.6, and Tier 3 Downstream Effectors score 0.3.",
+    "Together, causal evidence and network centrality represent 45% of the total ranking weight.",
+    "This ensures that biological causality and network position drive target selection above all pharmacological considerations."
+  ],
+  // Scene 4: Translatability & Score Flow
+  [
+    "The translatability scoring function assesses clinical readiness.",
+    "An approved drug contributes 0.50, an active clinical trial adds 0.30, and a chemical probe adds 0.20.",
+    "The default score for targets with no existing ligands is 0.30.",
+    "This dimension carries only 0.05 weight — clinical readiness is valuable but should not override novel target discovery.",
+    "Min-max normalization is applied to all 7 dimensions before weighted aggregation.",
+    "The formula is simple: normalized equals raw minus minimum divided by maximum minus minimum.",
+    "If maximum equals minimum, the range defaults to 1.0 to prevent division by zero.",
+    "This ensures fair comparison even when raw score scales differ dramatically across dimensions.",
+    "The score integration flow shows how all 5 modules feed into the Target Ranker.",
+    "DruggabilityScorer provides druggability at weight 0.15. EfficacyPredictor provides efficacy at 0.15. SafetyAssessor provides safety at 0.10.",
+    "Phase 4 Resistance is inverted and contributes at weight 0.10. And DAG attributes directly provide causal evidence, centrality, and translatability."
+  ],
+  // Scene 5: Druggability Scorer Design
+  [
+    "The Druggability Scorer assesses pharmaceutical tractability across 5 dimensions.",
+    "Target class carries the highest weight at 0.30, using a lookup table of 12 protein families.",
+    "Existing ligands at 0.25 scores based on approved drugs, clinical trials, and chemical probes.",
+    "Genetic tractability at 0.20 evaluates loss-of-function tolerance using essentiality tags.",
+    "Expression accessibility at 0.15 rewards disease tissue expression and cell surface localization.",
+    "And structural information at 0.10 scores based on crystal structures and binding pockets.",
+    "The druggability classification has four tiers.",
+    "Highly Druggable for scores at or above 0.70, Druggable at or above 0.50, Challenging at or above 0.30, and Undruggable below 0.30.",
+    "Scores are annotated directly back onto DAG node attributes for downstream access.",
+    "The score all function iterates through all regulatory-layer genes and scores each one."
+  ],
+  // Scene 6: Druggable Families
+  [
+    "The DRUGGABLE FAMILIES lookup table contains 12 protein families with calibrated druggability scores.",
+    "Kinases and GPCRs share the top score of 0.90. These are the most established drug target families.",
+    "GPCRs alone are targeted by approximately 34% of all FDA-approved drugs.",
+    "Nuclear receptors score 0.85, as ligand-activated transcription factors with clear binding sites.",
+    "Ion channels score 0.80, druggable but with selectivity challenges across channel subtypes.",
+    "Proteases at 0.75 are well-validated through HIV and Hepatitis C therapeutics.",
+    "Phosphatases and epigenetic targets both score 0.70, representing emerging but increasingly successful drug target classes.",
+    "Transporters at 0.65 and enzymes at 0.60 represent broad categories with variable tractability.",
+    "Unknown proteins receive a default score of 0.40.",
+    "Transcription factors score only 0.30, historically considered undruggable due to protein-protein interaction challenges.",
+    "Scaffold proteins have the lowest score at 0.20, with no obvious catalytic or binding sites."
+  ],
+  // Scene 7: Efficacy Predictor Design
+  [
+    "The Efficacy Predictor estimates therapeutic potential using 5 dimensions.",
+    "Causal effect magnitude carries the highest weight at 0.30, directly integrating Phase 4 counterfactual simulation results.",
+    "Pathway coverage at 0.25 measures the fraction of disease-driving pathways affected by the target.",
+    "Effect specificity at 0.20 computes the on-target versus off-target ratio from DAG topology.",
+    "Dose-response relationship at 0.15 infers therapeutic signal strength from ACE gradients.",
+    "And patient coverage at 0.10 reflects the target's frequency across the patient cohort.",
+    "Efficacy classification uses three tiers: High at or above 0.70, Medium at or above 0.50, and Low below 0.50.",
+    "The efficacy threshold of 0.50 provides the boundary for medium efficacy prediction.",
+    "Critically, the module gracefully degrades: when Phase 4 counterfactual results are unavailable, it falls back to ACE-based scoring.",
+    "This ensures the module remains functional even before Phase 4 simulations have been run."
+  ],
+  // Scene 8: Efficacy Dimensions Detail
+  [
+    "The pathway coverage scoring function measures how many disease-driving pathways a target affects.",
+    "It identifies disease programs as predecessors of the Disease Activity node in the program layer.",
+    "Then computes the fraction of those programs that the target gene connects to.",
+    "Higher coverage means the gene affects more disease-relevant pathways.",
+    "The specificity scoring function computes the on-target versus off-target ratio.",
+    "It finds all downstream nodes of the gene, then identifies which of those are disease-relevant using ancestor analysis.",
+    "The ratio of disease-relevant to total downstream nodes gives the specificity score.",
+    "High specificity means most downstream effects are on-target. Low specificity means many off-pathway effects.",
+    "The causal effect scoring function has two modes.",
+    "The primary mode uses counterfactual simulation results: the absolute relative change is scaled by 2, so a 50% change yields a score of 1.0.",
+    "The fallback mode uses the raw perturbation ACE score scaled similarly.",
+    "The dose-response function maps ACE gradients to scores: ACE below minus 0.20 gives 0.9, below minus 0.10 gives 0.7, and below minus 0.05 gives 0.5."
+  ],
+  // Scene 9: Safety Assessor Design
+  [
+    "The Safety Assessor profiles risk across 5 dimensions using an inverted scale: higher score equals safer target.",
+    "Essentiality risk carries the highest safety weight at 0.25.",
+    "Non-essential genes score 1.0, tumor-selective dependencies score 0.8, and core essential genes score only 0.1.",
+    "Pleiotropy risk at 0.20 penalizes genes affecting many pathway classes.",
+    "Genes affecting only 1 pathway class score 1.0, while those affecting more than 5 classes score just 0.1.",
+    "Off-target effects at 0.20 compute the complement of the off-target ratio from DAG topology.",
+    "Systemic toxicity at 0.20 checks involvement in 8 organ-critical pathways.",
+    "And therapeutic window at 0.15 assesses dose sensitivity from ACE gradients.",
+    "Safety classification has four tiers: Safe at or above 0.75, Acceptable at or above 0.60, Caution at or above 0.40, and High Risk below 0.40.",
+    "The inverted scale design allows direct positive contribution to the TargetRanker's weighted composite."
+  ],
+  // Scene 10: Safety Alerts & Critical Pathways
+  [
+    "The safety alert system automatically generates warnings when dimension scores fall below 0.3.",
+    "An essentiality score below 0.3 triggers: the gene is a core essential gene, high lethality risk.",
+    "A pleiotropy score below 0.3 warns about broad pleiotropic effects across multiple pathway classes.",
+    "An off-target score below 0.3 flags extensive off-target downstream effects.",
+    "A toxicity score below 0.3 alerts that the gene modulates critical systemic pathways.",
+    "The 8 critical pathways that trigger systemic toxicity scoring are: Cell Cycle, DNA Repair, Apoptosis, Metabolism, Cardiac, Hepatic, Renal, and Hematopoietic.",
+    "A gene touching 3 or more critical pathways receives a toxicity score of only 0.2.",
+    "A gene touching at least 1 critical pathway scores 0.5, while genes with no critical pathway involvement score 0.9.",
+    "The inverted safety scale is a key design choice.",
+    "Unlike most safety metrics that score risk upward, BiRAGAS scores safety upward: 1.0 is maximum safety, 0.0 is maximum risk.",
+    "This allows safety to contribute positively to the overall target rank without score inversion at the integration layer."
+  ],
+  // Scene 11: Combination Analyzer Design
+  [
+    "The Combination Analyzer evaluates drug combination strategies using 5 scoring dimensions.",
+    "Synergy carries the highest weight at 0.30, measuring how complementary the targets' pathway classes are.",
+    "Coverage at 0.25 measures the fraction of disease-driving pathways covered by the entire combination.",
+    "Combined safety at 0.20 uses the weakest link principle: the minimum individual safety score.",
+    "Resistance blocking at 0.15 quantifies how well the combination blocks compensation pathways.",
+    "And one minus redundancy at 0.10 penalizes combinations with overlapping downstream effects.",
+    "The configuration limits combinations to pairs and triples, with a max combination size of 3.",
+    "A synergy gate of 0.40 filters out combinations that don't provide meaningful complementary coverage.",
+    "The top 10 combinations are returned, ranked by combined score.",
+    "Each combination result includes all 5 dimension scores, enabling transparent decision-making."
+  ],
+  // Scene 12: Synergy & Coverage
+  [
+    "The synergy computation function evaluates whether targets affect different pathway classes.",
+    "For each target gene, it collects the main class of all downstream program nodes.",
+    "It then computes the union and intersection of classes across all targets.",
+    "The unique ratio equals the size of the union minus intersection, divided by the union size.",
+    "Synergy score equals the minimum of 1.0 and unique ratio plus 0.2.",
+    "The 0.2 bonus rewards any combination with non-overlapping classes.",
+    "The coverage function measures the fraction of disease-driving pathways covered by the combination.",
+    "Critically, it uses the union of coverage across targets.",
+    "Two genes each covering 30% of disease pathways may together cover 60% if they hit different pathways.",
+    "Together, synergy and coverage represent 55% of the combination score.",
+    "Combined safety uses the weakest link principle: a combination is only as safe as its most dangerous component.",
+    "If Gene A has safety 0.8 and Gene B has safety 0.3, the combination safety is 0.3."
+  ],
+  // Scene 13: Redundancy & Resistance
+  [
+    "The redundancy function penalizes combinations with overlapping downstream effects.",
+    "For each target, it computes descendants using the DAG topology.",
+    "Pairwise Jaccard overlap is calculated: the intersection divided by the union of descendant sets.",
+    "Redundancy equals the mean of all pairwise overlaps.",
+    "This is used as one minus redundancy in the score formula, so lower overlap scores higher.",
+    "The resistance blocking function quantifies how well the combination blocks compensation pathways to disease.",
+    "It collects all program-layer successors of all targets in the combination.",
+    "Then computes the fraction of disease programs that are covered by these programs.",
+    "Higher blocking means fewer bypass routes are available for resistance.",
+    "This directly addresses the compensation and resistance findings from Phase 4.",
+    "The full evaluation pipeline exhaustively evaluates all C n 2 pairs and C n 3 triples.",
+    "Only combinations passing the synergy gate of 0.40 are retained, sorted by combined score, and the top 10 are returned."
+  ],
+  // Scene 14: All Thresholds
+  [
+    "Let's review the classification thresholds across all five modules.",
+    "The Target Ranker uses a confidence gate of 0.50. Targets below this threshold fail the ranking gate.",
+    "The Druggability Scorer classifies targets into four tiers: Highly Druggable at 0.70, Druggable at 0.50, Challenging at 0.30, and Undruggable below 0.30.",
+    "The Efficacy Predictor uses three tiers: High at 0.70, Medium at 0.50, and Low below 0.50.",
+    "The Safety Assessor has four tiers: Safe at 0.75, Acceptable at 0.60, Caution at 0.40, and High Risk below 0.40.",
+    "The Combination Analyzer requires a minimum synergy score of 0.40 for a combination to qualify.",
+    "Maximum combination size is 3, limiting the analysis to pairs and triples to prevent combinatorial explosion.",
+    "The top 10 combinations are returned from each analysis run.",
+    "These thresholds were calibrated to balance sensitivity and specificity across the pharmaceutical decision-making pipeline."
+  ],
+  // Scene 15: Module Interconnections
+  [
+    "All 5 modules are tightly interconnected through the Target Ranker hub.",
+    "The Druggability Scorer contributes its druggability score at weight 0.15.",
+    "The Efficacy Predictor contributes its efficacy score at weight 0.15.",
+    "The Safety Assessor contributes its safety score at weight 0.10.",
+    "Phase 4 Resistance Mechanism Identifier contributes an inverted resistance score at weight 0.10.",
+    "And DAG node attributes directly provide causal evidence at 0.25, network centrality at 0.20, and translatability at 0.05.",
+    "The Target Ranker collects all these scores, applies min-max normalization, computes weighted composites, and produces the final ranking.",
+    "The Combination Analyzer then consumes the ranked target list along with safety and efficacy scores.",
+    "It evaluates all pairs and triples, scoring each on 5 dimensions: synergy, coverage, safety, redundancy, and resistance blocking.",
+    "This two-stage architecture, individual ranking followed by combination optimization, ensures that both monotherapy and polypharmacology strategies are evaluated."
+  ],
+  // Scene 16: Complete Data Flow
+  [
+    "Let's trace the complete Phase 5 data flow.",
+    "Phase 4 provides counterfactual simulation results, resistance scores, and compensation analysis.",
+    "The Target Ranker integrates 7 dimensions from upstream modules and DAG attributes.",
+    "The Druggability Scorer runs its 5-dimension assessment with protein family lookup.",
+    "The Efficacy Predictor computes 5 efficacy dimensions using Phase 4 counterfactual data.",
+    "The Safety Assessor profiles 5 safety dimensions and generates automated alerts.",
+    "And the Combination Analyzer evaluates all valid target pairs and triples.",
+    "Upstream dependencies span all four previous phases.",
+    "Phase 1 provides DAG node attributes. Phase 2 provides network metrics. Phase 3 provides causal validation. Phase 4 provides intervention simulation.",
+    "Downstream, Phase 5 outputs feed into Phase 6 clinical reporting and Phase 7 LLM-assisted arbitration.",
+    "The output includes ranked targets, druggability classifications, efficacy predictions, safety profiles with alerts, and top 10 combination strategies."
+  ],
+  // Scene 17: Druggability Detail
+  [
+    "Let's examine the detailed druggability scoring algorithms.",
+    "The existing ligands scoring function uses additive scoring capped at 1.0.",
+    "An approved drug adds 0.50, representing the strongest validation of pharmaceutical tractability.",
+    "An active clinical trial adds 0.25, and a selective chemical probe adds 0.15.",
+    "Each known ligand contributes 0.02 up to a maximum of 0.10, rewarding targets with rich chemical matter.",
+    "The genetic tractability function maps essentiality tags to druggability scores.",
+    "Tumor-selective dependencies are ideal at 0.90: cancer cells require the gene but normal cells don't.",
+    "Non-essential genes score 0.70: safe to inhibit without lethality.",
+    "Core essential genes score only 0.30: targeting them risks cell death in healthy tissues.",
+    "The expression function rewards disease tissue expression with a 0.30 bonus and cell surface localization with 0.20.",
+    "Cell surface proteins are particularly valuable as antibody drug targets.",
+    "The structure function adds 0.40 for crystal structures and 0.30 for identified binding pockets, enabling rational drug design."
+  ],
+  // Scene 18: Safety Detail
+  [
+    "The pleiotropy scoring function penalizes genes affecting many pathway classes.",
+    "Pleiotropic reach of 1 or less scores 1.0, meaning the gene is highly specific.",
+    "Reach of 3 or less scores 0.7, representing manageable off-pathway effects.",
+    "Reach up to the maximum acceptable value of 5 scores 0.4.",
+    "Reach above 5 scores just 0.1, flagging broad pleiotropic risk.",
+    "The off-target scoring function computes the complement of the off-target ratio using DAG topology.",
+    "A gene with 80% off-target downstream effects scores only 0.2.",
+    "A gene with just 10% off-target effects scores 0.9, indicating high therapeutic specificity.",
+    "The systemic toxicity function first checks the node's toxicity risk attribute, then counts critical pathway involvement.",
+    "Three or more critical pathways yield a score of only 0.2. One or two critical pathways give 0.5. No critical pathways give 0.9.",
+    "The therapeutic window function uses ACE gradients: more negative ACE indicates stronger causal importance, permitting wider dose ranges.",
+    "ACE below minus 0.3 gives the highest window score of 0.9, while non-negative ACE gives only 0.3."
+  ],
+  // Scene 19: Summary
+  [
+    "To summarize Phase 5's key innovations.",
+    "First, 7-dimension target ranking: integrating causal evidence, network centrality, druggability, efficacy, safety, resistance, and translatability with min-max normalization and a 0.50 confidence gate.",
+    "Second, comprehensive druggability assessment: 12 protein families with calibrated scores, existing ligand evaluation, genetic tractability, expression accessibility, and structural characterization.",
+    "Third, efficacy and safety profiling: causal effect magnitude, pathway coverage, specificity, and dose-response prediction, paired with a 5-dimension safety assessment featuring 8 critical pathway checks and automated alert generation.",
+    "Fourth, combination intelligence: synergy detection via complementary pathway analysis, coverage optimization, redundancy avoidance, and resistance blocking for optimized drug pairs and triples.",
+    "Phase 5 is the decision layer that translates computational causal inference into therapeutic strategy.",
+    "It answers which targets to pursue, which to avoid, and how to combine them for maximum efficacy with minimum risk.",
+    "Thank you for watching. This has been Phase 5: Pharma Intervention of the BiRAGAS framework by Ayass Bioscience."
+  ],
+];
+
+const sceneDurs = [22,42,45,42,42,42,42,42,42,42,42,42,42,42,40,42,42,42,42,30];
+
+// ── PARTICLE BACKGROUND ──
+const canvas=document.getElementById('particles');const ctx=canvas.getContext('2d');let particles=[];
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+window.addEventListener('resize',resizeCanvas);resizeCanvas();
+function initParticles(){particles=[];const n=Math.min(80,Math.floor(canvas.width*canvas.height/15000));
+for(let i=0;i<n;i++)particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,
+vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.5+.5,a:Math.random()*.4+.1})}
+initParticles();
+function drawParticles(){ctx.clearRect(0,0,canvas.width,canvas.height);
+for(const p of particles){p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;
+if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fillStyle=`rgba(0,150,214,${p.a})`;ctx.fill()}
+for(let i=0;i<particles.length;i++){for(let j=i+1;j<particles.length;j++){
+const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;const d=Math.sqrt(dx*dx+dy*dy);
+if(d<150){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);
+ctx.strokeStyle=`rgba(0,150,214,${.08*(1-d/150)})`;ctx.stroke()}}}requestAnimationFrame(drawParticles)}
+drawParticles();
+
+// ── ENGINE ──
+const scenes=document.querySelectorAll('.scene');const totalScenes=scenes.length;
+let currentScene=0,isPlaying=false,sceneTimer=null,sceneElapsed=0,speedMultiplier=1;
+let voiceEnabled=true,subtitlesEnabled=true,voiceSpeaking=false,speechGeneration=0;
+const playBtn=document.getElementById('play-btn'),prevBtn=document.getElementById('prev-btn');
+const nextBtn=document.getElementById('next-btn'),timelineFill=document.getElementById('timeline-fill');
+const timeDisplay=document.getElementById('time-display'),sceneCounter=document.getElementById('scene-counter');
+const speedBtn=document.getElementById('speed-btn'),voiceBtn=document.getElementById('voice-btn');
+const subBtn=document.getElementById('sub-btn'),fsBtn=document.getElementById('fs-btn');
+const subtitleBar=document.getElementById('subtitle-bar'),timeline=document.getElementById('timeline');
+const voiceMenu=document.getElementById('voice-menu');
+
+function getTotalTime(){return sceneDurs.reduce((a,b)=>a+b,0)}
+function getElapsedTotal(){let t=0;for(let i=0;i<currentScene;i++)t+=sceneDurs[i];return t+sceneElapsed}
+function formatTime(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+function updateUI(){const total=getTotalTime(),elapsed=getElapsedTotal();
+timelineFill.style.width=(elapsed/total*100)+'%';
+timeDisplay.textContent=formatTime(elapsed)+' / '+formatTime(total);
+sceneCounter.textContent=(currentScene+1)+' / '+totalScenes;
+playBtn.innerHTML=isPlaying?'&#9646;&#9646;':'&#9654;'}
+
+function goToScene(idx){if(idx<0||idx>=totalScenes)return;_stopped=true;speechGeneration++;
+voiceSpeaking=false;stopSpeechKeepAlive();try{window.speechSynthesis.cancel()}catch(e){}
+scenes[currentScene].classList.remove('active');currentScene=idx;sceneElapsed=0;
+scenes[currentScene].classList.add('active');animateScene(currentScene);_stopped=false;updateUI();
+if(voiceEnabled&&isPlaying)setTimeout(()=>speakScene(currentScene),50)}
+
+function animateScene(idx){const els=scenes[idx].querySelectorAll('.anim');
+els.forEach(el=>{el.style.animation='none';el.offsetHeight;const d=parseFloat(el.dataset.d)||0;
+el.style.animationDelay=d+'s';const aMap={fu:'fadeUp',fl:'fadeLeft',fr:'fadeRight',si:'scaleIn',sd:'slideDown'};
+el.style.animationName=aMap[el.dataset.a]||'fadeUp';el.style.animationDuration='.7s';el.style.animationFillMode='both'})}
+
+function startTimer(){if(sceneTimer)clearInterval(sceneTimer);
+sceneTimer=setInterval(()=>{sceneElapsed+=0.1*speedMultiplier;const dur=sceneDurs[currentScene];
+if(sceneElapsed>=dur&&!voiceSpeaking){if(currentScene<totalScenes-1){goToScene(currentScene+1)}else{pause()}}
+updateUI()},100)}
+
+let _stopped=true;
+function play(){isPlaying=true;_stopped=false;
+if(!window._speechUnlocked){window._speechUnlocked=true;const d=new SpeechSynthesisUtterance('');d.volume=0;speechSynthesis.speak(d);speechSynthesis.cancel()}
+startTimer();updateUI();if(voiceEnabled&&!voiceSpeaking)setTimeout(()=>speakScene(currentScene),50)}
+function pause(){isPlaying=false;_stopped=true;voiceSpeaking=false;
+if(sceneTimer){clearInterval(sceneTimer);sceneTimer=null}stopSpeechKeepAlive();speechGeneration++;
+try{window.speechSynthesis.cancel()}catch(e){}subtitleBar.classList.remove('visible');updateUI()}
+function togglePlay(){isPlaying?pause():play()}
+
+let selectedVoice=null;
+function loadVoices(){const voices=speechSynthesis.getVoices();
+const preferred=['Evan','Daniel','Aaron','Ava','Samantha','Alex','Karen','Moira','Rishi'];
+const enhanced=voices.filter(v=>v.lang.startsWith('en')&&(v.name.includes('Enhanced')||v.name.includes('Premium')));
+const english=voices.filter(v=>v.lang.startsWith('en'));
+for(const name of preferred){const found=enhanced.find(v=>v.name.includes(name))||english.find(v=>v.name.includes(name));
+if(found){selectedVoice=found;break}}if(!selectedVoice&&english.length)selectedVoice=english[0];buildVoiceMenu(voices)}
+speechSynthesis.onvoiceschanged=loadVoices;loadVoices();
+
+function buildVoiceMenu(voices){const en=voices.filter(v=>v.lang.startsWith('en'));
+voiceMenu.innerHTML='<div style="color:var(--accent);font-weight:700;margin-bottom:8px;font-size:13px">Select Voice</div>';
+en.forEach(v=>{const label=document.createElement('label');const radio=document.createElement('input');
+radio.type='radio';radio.name='voice';radio.value=v.name;if(v===selectedVoice)radio.checked=true;
+radio.onchange=()=>{selectedVoice=v};label.appendChild(radio);label.appendChild(document.createTextNode(v.name));
+voiceMenu.appendChild(label)})}
+
+let _speechKeepAlive=null;
+function startSpeechKeepAlive(){if(_speechKeepAlive)clearInterval(_speechKeepAlive);
+_speechKeepAlive=setInterval(()=>{if(speechSynthesis.speaking&&!speechSynthesis.paused){speechSynthesis.pause();speechSynthesis.resume()}},5000)}
+function stopSpeechKeepAlive(){if(_speechKeepAlive){clearInterval(_speechKeepAlive);_speechKeepAlive=null}}
+
+function speakScene(idx){if(_stopped)return;speechGeneration++;const gen=speechGeneration;
+try{window.speechSynthesis.cancel()}catch(e){}voiceSpeaking=false;stopSpeechKeepAlive();
+const sentences=narration[idx];if(!sentences||!sentences.length)return;
+if(!selectedVoice){const voices=speechSynthesis.getVoices();if(voices.length)loadVoices()}
+let i=0;startSpeechKeepAlive();
+function isCanceled(){return _stopped||gen!==speechGeneration}
+function speakNext(){if(isCanceled()){stopSpeechKeepAlive();voiceSpeaking=false;return}
+if(i>=sentences.length){voiceSpeaking=false;subtitleBar.classList.remove('visible');stopSpeechKeepAlive();return}
+const text=sentences[i];const utt=new SpeechSynthesisUtterance(text);
+if(selectedVoice)utt.voice=selectedVoice;
+let rate=0.92;if(i===0)rate=0.88;else if(i===sentences.length-1)rate=0.88;else rate=0.92+(Math.random()-.5)*0.06;
+utt.rate=Math.max(0.5,rate*speedMultiplier);
+let pitch=1.0+(Math.random()-.5)*0.06;if(text.endsWith('?'))pitch+=0.06;
+if(text.endsWith('.')&&i===sentences.length-1)pitch-=0.04;utt.pitch=Math.max(0.5,Math.min(2,pitch));utt.volume=1;
+utt.onstart=()=>{if(isCanceled())return;voiceSpeaking=true;
+if(subtitlesEnabled){subtitleBar.textContent=text;subtitleBar.classList.add('visible')}};
+utt.onend=()=>{if(isCanceled()){voiceSpeaking=false;return}i++;
+if(i>=sentences.length){voiceSpeaking=false;subtitleBar.classList.remove('visible');stopSpeechKeepAlive();return}
+let pauseMs=200;if(text.endsWith('?'))pauseMs=350;else if(text.length>100)pauseMs=300;
+setTimeout(()=>{if(!isCanceled())speakNext()},pauseMs)};
+utt.onerror=(e)=>{if(isCanceled()){voiceSpeaking=false;return}
+if(e.error==='canceled'||e.error==='interrupted'){voiceSpeaking=false;return}
+console.warn('Speech error:',e.error);i++;
+if(!isCanceled()&&i<sentences.length){setTimeout(()=>{if(!isCanceled())speakNext()},200)}
+else{voiceSpeaking=false;subtitleBar.classList.remove('visible');stopSpeechKeepAlive()}};
+speechSynthesis.speak(utt)}speakNext()}
+
+playBtn.onclick=togglePlay;
+prevBtn.onclick=()=>{if(currentScene>0)goToScene(currentScene-1)};
+nextBtn.onclick=()=>{if(currentScene<totalScenes-1)goToScene(currentScene+1)};
+timeline.onclick=(e)=>{const rect=timeline.getBoundingClientRect();const pct=(e.clientX-rect.left)/rect.width;
+const totalTime=getTotalTime();let target=pct*totalTime;let sum=0;
+for(let i=0;i<totalScenes;i++){if(sum+sceneDurs[i]>target){goToScene(i);sceneElapsed=target-sum;break}sum+=sceneDurs[i]}};
+const speeds=[0.5,0.75,1,1.25,1.5,2];let speedIdx=2;
+speedBtn.onclick=()=>{speedIdx=(speedIdx+1)%speeds.length;speedMultiplier=speeds[speedIdx];speedBtn.textContent=speedMultiplier+'x'};
+voiceBtn.onclick=(e)=>{if(e.shiftKey){voiceMenu.classList.toggle('show');return}
+voiceEnabled=!voiceEnabled;voiceBtn.classList.toggle('active',voiceEnabled);
+if(!voiceEnabled){speechSynthesis.cancel();voiceSpeaking=false;subtitleBar.classList.remove('visible')}
+else if(isPlaying)speakScene(currentScene)};
+subBtn.onclick=()=>{subtitlesEnabled=!subtitlesEnabled;subBtn.classList.toggle('active',subtitlesEnabled);
+if(!subtitlesEnabled)subtitleBar.classList.remove('visible')};
+fsBtn.onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()};
+document.addEventListener('keydown',(e)=>{if(e.code==='Space'){e.preventDefault();togglePlay()}
+else if(e.code==='ArrowRight')nextBtn.click();else if(e.code==='ArrowLeft')prevBtn.click();
+else if(e.code==='KeyV')voiceBtn.click();else if(e.code==='KeyC')subBtn.click();
+else if(e.code==='KeyF')fsBtn.click();
+else if(e.code==='KeyM'){voiceEnabled=false;speechSynthesis.cancel();voiceSpeaking=false;voiceBtn.classList.remove('active');subtitleBar.classList.remove('visible')}});
+document.addEventListener('click',(e)=>{if(!voiceMenu.contains(e.target)&&e.target!==voiceBtn)voiceMenu.classList.remove('show')});
+animateScene(0);updateUI();
+</script>
+</body>
+</html>
